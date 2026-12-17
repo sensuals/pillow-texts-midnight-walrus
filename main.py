@@ -17,13 +17,20 @@ LINE = (
 OUTPUT = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
 
 
-def main() -> None:
-    if not 1 <= len(LINE) <= 140:
+def check_line(line: str) -> None:
+    """Fail loudly if the line ever drifts outside the contest gate."""
+    if not 1 <= len(line) <= 140:
         raise ValueError("entry line must be 1 to 140 characters")
-    if not LINE.strip():
+    if not line.strip():
         raise ValueError("entry line must not be only white space")
-    if not LINE.endswith("."):
+    if not line.endswith("."):
         raise ValueError("entry line must end with a period")
+    if "\n" in line:
+        raise ValueError("entry must stay a single line")
+
+
+def main() -> None:
+    check_line(LINE)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(LINE, encoding="utf-8")
 
